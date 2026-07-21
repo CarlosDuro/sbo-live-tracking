@@ -1,67 +1,9 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
-  <title>SBO | Seguimiento GPS en vivo</title>
-  <link rel="preconnect" href="https://unpkg.com" />
-  <link rel="preconnect" href="https://tile.openstreetmap.org" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">SBO</div>
-        <div>
-          <h1>Seguimiento GPS en vivo</h1>
-          <p>Centro de monitoreo operacional</p>
-        </div>
-      </div>
-      <div class="live-badge"><span></span> TRANSMISIÓN ACTIVA</div>
-    </header>
-
-    <main>
-      <aside class="sidebar">
-        <section class="summary">
-          <div><span>Unidades activas</span><strong id="active-count">0</strong></div>
-          <div><span>Alertas</span><strong id="alert-count">0</strong></div>
-          <div><span>Última señal</span><strong id="last-update">--:--:--</strong></div>
-        </section>
-        <div class="sidebar-title">Flota monitoreada</div>
-        <div id="unit-list" class="unit-list"></div>
-      </aside>
-
-      <section class="map-panel">
-        <div id="map" aria-label="Mapa GPS en vivo"></div>
-        <div class="map-legend">
-          <span><i class="dot patrol"></i>Seguridad</span>
-          <span><i class="dot ambulance"></i>Emergencias médicas</span>
-          <span><i class="dot fire"></i>Bomberos</span>
-        </div>
-
-        <aside id="location-preview" class="location-preview" aria-live="polite">
-          <div class="preview-head">
-            <div>
-              <small>VISTA DE UBICACIÓN</small>
-              <strong id="preview-title">Selecciona una unidad</strong>
-              <span id="preview-coordinates">Las coordenadas aparecerán aquí</span>
-            </div>
-            <button id="close-preview" type="button" aria-label="Cerrar vista">×</button>
-          </div>
-          <div id="street-placeholder" class="street-placeholder">
-            Selecciona una unidad para consultar la vista de calle disponible.
-          </div>
-          <iframe id="street-view" title="Vista de calle" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-          <a id="open-maps" class="open-maps" target="_blank" rel="noopener noreferrer">Abrir ubicación en Google Maps</a>
-        </aside>
-      </section>
-    </main>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SBO Live Tracking</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css"></head><body>
+<div class="app-shell">
+<header class="topbar"><div><span class="eyebrow">SBO · CENTRO DE OPERACIONES</span><h1>Seguimiento GPS en vivo</h1></div><div class="status"><span class="pulse"></span>TRANSMISIÓN ACTIVA</div></header>
+<main class="workspace">
+<aside class="sidebar"><div class="summary"><div><b id="activeCount">0</b><span>Unidades</span></div><div><b id="alertCount">0</b><span>Alertas</span></div><div><b id="lastSignal">--:--:--</b><span>Última señal</span></div></div><h2>Flota monitoreada</h2><div id="unitList" class="unit-list"></div></aside>
+<section class="map-area"><div id="map"></div><div class="map-legend"><span><i class="dot patrol"></i>Seguridad</span><span><i class="dot ambulance"></i>Médica</span><span><i class="dot fire"></i>Bomberos</span></div><div id="detailCard" class="detail-card empty"><div><span class="detail-kicker">UNIDAD SELECCIONADA</span><h3>Selecciona una unidad</h3><p>Haz clic en un marcador o tarjeta para consultar ubicación y Street View.</p></div></div></section>
+</main></div>
+<div id="streetModal" class="modal"><div class="modal-backdrop" data-close></div><div class="modal-panel"><button class="close" data-close>×</button><div class="modal-head"><div><span class="eyebrow">VISTA DE UBICACIÓN</span><h2 id="modalTitle">Unidad</h2><p id="modalCoords"></p></div><a id="mapsLink" target="_blank" rel="noopener">Abrir en Google Maps</a></div><iframe id="streetFrame" title="Street View" loading="lazy"></iframe><div id="streetFallback" class="fallback">La vista de calle depende de la cobertura de Google Street View.</div></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js"></script></body></html>
