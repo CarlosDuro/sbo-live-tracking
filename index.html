@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
-  <title>SBO | GPS en vivo simulado</title>
+  <title>SBO | Seguimiento GPS en vivo</title>
   <link rel="preconnect" href="https://unpkg.com" />
   <link rel="preconnect" href="https://tile.openstreetmap.org" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -16,15 +16,11 @@
       <div class="brand">
         <div class="brand-mark">SBO</div>
         <div>
-          <h1>GPS en vivo</h1>
-          <p>Monitoreo simulado de unidades</p>
+          <h1>Seguimiento GPS en vivo</h1>
+          <p>Centro de monitoreo operacional</p>
         </div>
       </div>
-      <div class="topbar-actions">
-        <button id="pause-btn" type="button">Pausar</button>
-        <button id="reset-btn" type="button" class="secondary">Reiniciar</button>
-        <div class="live-badge"><span></span> EN VIVO</div>
-      </div>
+      <div class="live-badge"><span></span> TRANSMISIÓN ACTIVA</div>
     </header>
 
     <main>
@@ -41,10 +37,26 @@
       <section class="map-panel">
         <div id="map" aria-label="Mapa GPS en vivo"></div>
         <div class="map-legend">
-          <span><i class="dot patrol"></i>Patrulla</span>
-          <span><i class="dot ambulance"></i>Ambulancia</span>
+          <span><i class="dot patrol"></i>Seguridad</span>
+          <span><i class="dot ambulance"></i>Emergencias médicas</span>
           <span><i class="dot fire"></i>Bomberos</span>
         </div>
+
+        <aside id="location-preview" class="location-preview" aria-live="polite">
+          <div class="preview-head">
+            <div>
+              <small>VISTA DE UBICACIÓN</small>
+              <strong id="preview-title">Selecciona una unidad</strong>
+              <span id="preview-coordinates">Las coordenadas aparecerán aquí</span>
+            </div>
+            <button id="close-preview" type="button" aria-label="Cerrar vista">×</button>
+          </div>
+          <div id="street-placeholder" class="street-placeholder">
+            Selecciona una unidad para consultar la vista de calle disponible.
+          </div>
+          <iframe id="street-view" title="Vista de calle" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <a id="open-maps" class="open-maps" target="_blank" rel="noopener noreferrer">Abrir ubicación en Google Maps</a>
+        </aside>
       </section>
     </main>
   </div>
