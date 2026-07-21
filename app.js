@@ -1,189 +1,136 @@
 const units = [
-  { id:"GPS-101", name:"Unidad 101", driver:"Luis Mendoza", type:"SUV", lat:19.43260, lng:-99.13320, speed:42, heading:85, status:"moving", signal:98 },
-  { id:"GPS-204", name:"Unidad 204", driver:"Andrea Cruz", type:"Sedán", lat:19.42790, lng:-99.14110, speed:0, heading:220, status:"stopped", signal:92 },
-  { id:"GPS-318", name:"Unidad 318", driver:"Miguel Torres", type:"Pickup", lat:19.43910, lng:-99.12520, speed:35, heading:145, status:"moving", signal:96 },
-  { id:"GPS-422", name:"Unidad 422", driver:"Paola Reyes", type:"Van", lat:19.42070, lng:-99.12830, speed:18, heading:15, status:"alert", signal:81 },
-  { id:"GPS-507", name:"Unidad 507", driver:"Carlos Ortega", type:"SUV", lat:19.44520, lng:-99.13690, speed:27, heading:300, status:"moving", signal:94 },
-  { id:"GPS-615", name:"Unidad 615", driver:"Sofía Ramírez", type:"Pickup", lat:19.41650, lng:-99.14640, speed:0, heading:180, status:"stopped", signal:89 }
+  {id:"GPS-101",name:"Unidad 101",driver:"Luis Mendoza",type:"SUV",lat:19.43260,lng:-99.13320,speed:39,heading:85,status:"moving"},
+  {id:"GPS-204",name:"Unidad 204",driver:"Andrea Cruz",type:"Sedán",lat:19.42790,lng:-99.14110,speed:0,heading:220,status:"stopped"},
+  {id:"GPS-318",name:"Unidad 318",driver:"Miguel Torres",type:"Pickup",lat:19.43910,lng:-99.12520,speed:35,heading:145,status:"moving"},
+  {id:"GPS-422",name:"Unidad 422",driver:"Paola Reyes",type:"Van",lat:19.42070,lng:-99.12830,speed:16,heading:15,status:"alert"},
+  {id:"GPS-507",name:"Unidad 507",driver:"Carlos Ortega",type:"SUV",lat:19.44520,lng:-99.13690,speed:28,heading:300,status:"moving"},
+  {id:"GPS-615",name:"Unidad 615",driver:"Sofía Ramírez",type:"Pickup",lat:19.41650,lng:-99.14640,speed:0,heading:180,status:"stopped"}
 ];
 
-const map = L.map("map", { zoomControl:true, preferCanvas:true }).setView([19.4326,-99.1332], 14);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom:19,
-  attribution:"&copy; OpenStreetMap contributors"
-}).addTo(map);
+const map=L.map("map",{zoomControl:true,preferCanvas:true}).setView([19.4326,-99.1332],14);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
 
-const markers = new Map();
-const trails = new Map();
-let selectedId = null;
-let activeFilter = "all";
-let searchTerm = "";
+const markers=new Map(),trails=new Map();
+let selectedId=null,activeFilter="all",searchTerm="";
 
-function statusLabel(status) {
-  return status === "moving" ? "En ruta" : status === "stopped" ? "Detenida" : "Alerta";
-}
-function coords(unit) {
-  return `${unit.lat.toFixed(5)}, ${unit.lng.toFixed(5)}`;
-}
-function nowTime() {
-  return new Date().toLocaleTimeString("es-MX", { hour:"2-digit", minute:"2-digit", second:"2-digit" });
-}
-function markerIcon(unit) {
+const label=s=>s==="moving"?"En ruta":s==="stopped"?"Detenida":"Alerta";
+const coords=u=>`${u.lat.toFixed(5)}, ${u.lng.toFixed(5)}`;
+const timeNow=()=>new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+
+function icon(u){
   return L.divIcon({
-    className:"gps-marker-wrap",
-    html:`<div class="gps-marker ${unit.status}"><span>${unit.id.slice(-3)}</span></div>`,
-    iconSize:[34,34],
-    iconAnchor:[17,31],
-    popupAnchor:[0,-27]
+    className:"marker-wrap",
+    html:`<div class="marker ${u.status}"><span>${u.id.slice(-3)}</span></div>`,
+    iconSize:[35,35],iconAnchor:[17,31],popupAnchor:[0,-27]
   });
 }
-function popupHtml(unit) {
-  return `<div class="popup-title">${unit.name}</div>
-    <div class="popup-meta">${unit.driver} · ${unit.type}<br>
-    ${statusLabel(unit.status)} · ${Math.round(unit.speed)} km/h<br>
-    ${coords(unit)}</div>`;
+function popup(u){
+  return `<div class="popup-title">${u.name}</div><div class="popup-meta">${u.driver} · ${u.type}<br>${label(u.status)} · ${Math.round(u.speed)} km/h<br>${coords(u)}</div>`;
 }
-function createMarkers() {
-  units.forEach(unit => {
-    const marker = L.marker([unit.lat, unit.lng], { icon:markerIcon(unit) })
-      .addTo(map)
-      .bindPopup(popupHtml(unit));
-    marker.on("click", () => selectUnit(unit.id, false));
-    markers.set(unit.id, marker);
-    trails.set(unit.id, L.polyline([[unit.lat, unit.lng]], {
-      weight:3,
-      opacity:.35,
-      color: unit.status === "alert" ? "#d64545" : "#2563eb",
-      dashArray:"4 7"
+function initMarkers(){
+  units.forEach(u=>{
+    const m=L.marker([u.lat,u.lng],{icon:icon(u)}).addTo(map).bindPopup(popup(u));
+    m.on("click",()=>selectUnit(u.id,false));
+    markers.set(u.id,m);
+    trails.set(u.id,L.polyline([[u.lat,u.lng]],{
+      weight:3,opacity:.32,color:u.status==="alert"?"#ef5350":"#3b82f6",dashArray:"4 7"
     }).addTo(map));
   });
 }
-function renderList() {
-  const list = document.getElementById("unitList");
-  const filtered = units.filter(unit => {
-    const matchFilter = activeFilter === "all" || unit.status === activeFilter;
-    const searchable = `${unit.id} ${unit.name} ${unit.driver} ${unit.type}`.toLowerCase();
-    return matchFilter && searchable.includes(searchTerm);
+function render(){
+  const visible=units.filter(u=>{
+    const matchFilter=activeFilter==="all"||u.status===activeFilter;
+    const text=`${u.id} ${u.name} ${u.driver} ${u.type}`.toLowerCase();
+    return matchFilter&&text.includes(searchTerm);
   });
-
-  list.innerHTML = filtered.map(unit => `
-    <article class="unit-card ${selectedId === unit.id ? "active" : ""}" data-id="${unit.id}">
+  document.getElementById("unitList").innerHTML=visible.map(u=>`
+    <article class="unit-card ${selectedId===u.id?"active":""}" data-id="${u.id}">
       <div class="unit-top">
-        <div class="unit-title">
-          <div class="unit-icon">${unit.id.slice(-3)}</div>
-          <div>
-            <h3>${unit.name}</h3>
-            <p>${unit.driver} · ${unit.type}</p>
-          </div>
+        <div class="unit-id">
+          <div class="unit-code">${u.id.slice(-3)}</div>
+          <div><h3>${u.name}</h3><p>${u.driver} · ${u.type}</p></div>
         </div>
-        <span class="status-pill status-${unit.status}">${statusLabel(unit.status)}</span>
+        <span class="status status-${u.status}">${label(u.status)}</span>
       </div>
-      <div class="unit-meta">
-        <div><span>Velocidad</span><strong>${Math.round(unit.speed)} km/h</strong></div>
-        <div><span>Coordenadas</span><strong>${coords(unit)}</strong></div>
+      <div class="meta">
+        <div><small>Velocidad</small><strong>${Math.round(u.speed)} km/h</strong></div>
+        <div><small>Coordenadas</small><strong>${coords(u)}</strong></div>
       </div>
-    </article>
-  `).join("");
-
-  list.querySelectorAll(".unit-card").forEach(card => {
-    card.addEventListener("click", () => selectUnit(card.dataset.id, true));
-  });
-  document.getElementById("unitCount").textContent = filtered.length;
+    </article>`).join("");
+  document.querySelectorAll(".unit-card").forEach(card=>card.onclick=()=>selectUnit(card.dataset.id,true));
+  document.getElementById("unitCount").textContent=visible.length;
 }
-function updateMetrics() {
-  document.getElementById("totalUnits").textContent = units.length;
-  document.getElementById("movingUnits").textContent = units.filter(u => u.status === "moving").length;
-  document.getElementById("stoppedUnits").textContent = units.filter(u => u.status === "stopped").length;
-  document.getElementById("alertUnits").textContent = units.filter(u => u.status === "alert").length;
+function metrics(){
+  document.getElementById("totalUnits").textContent=units.length;
+  document.getElementById("movingUnits").textContent=units.filter(u=>u.status==="moving").length;
+  document.getElementById("stoppedUnits").textContent=units.filter(u=>u.status==="stopped").length;
+  document.getElementById("alertUnits").textContent=units.filter(u=>u.status==="alert").length;
 }
-function updateDetail(unit) {
-  document.getElementById("detailBadge").textContent = unit.id.slice(-3);
-  document.getElementById("detailName").textContent = unit.name;
-  document.getElementById("detailDriver").textContent = `${unit.driver} · ${unit.type}`;
-  document.getElementById("detailStatus").textContent = statusLabel(unit.status);
-  document.getElementById("detailSpeed").textContent = `${Math.round(unit.speed)} km/h`;
-  document.getElementById("detailCoords").textContent = coords(unit);
-  document.getElementById("detailTime").textContent = nowTime();
-  document.getElementById("mapsLink").href = `https://www.google.com/maps?q=${unit.lat},${unit.lng}`;
+function detail(u){
+  document.getElementById("detailCode").textContent=u.id.slice(-3);
+  document.getElementById("detailName").textContent=u.name;
+  document.getElementById("detailDriver").textContent=`${u.driver} · ${u.type}`;
+  document.getElementById("detailStatus").textContent=label(u.status);
+  document.getElementById("detailSpeed").textContent=`${Math.round(u.speed)} km/h`;
+  document.getElementById("detailCoords").textContent=coords(u);
+  document.getElementById("detailTime").textContent=timeNow();
 }
-function selectUnit(id, fly = true) {
-  const unit = units.find(item => item.id === id);
-  if (!unit) return;
-  selectedId = id;
-  document.getElementById("detailCard").classList.remove("hidden");
-  updateDetail(unit);
-  renderList();
-  if (fly) map.flyTo([unit.lat, unit.lng], 16, { duration:.65 });
+function selectUnit(id,fly=true){
+  const u=units.find(x=>x.id===id); if(!u)return;
+  selectedId=id;
+  document.getElementById("detail").classList.remove("hidden");
+  detail(u);render();
+  if(fly)map.flyTo([u.lat,u.lng],16,{duration:.65});
   markers.get(id).openPopup();
 }
-function simulate() {
-  units.forEach(unit => {
-    if (unit.status === "stopped") return;
-    const angle = unit.heading * Math.PI / 180;
-    const step = unit.status === "alert" ? .000085 : .000060;
-    unit.lat += Math.cos(angle) * step + (Math.random() - .5) * .000015;
-    unit.lng += Math.sin(angle) * step + (Math.random() - .5) * .000015;
-    unit.heading = (unit.heading + (Math.random() - .5) * 8 + 360) % 360;
-    unit.speed = Math.max(7, Math.min(72, unit.speed + (Math.random() - .5) * 4));
+function openViewer(type){
+  const u=units.find(x=>x.id===selectedId); if(!u)return;
+  const frame=document.getElementById("viewerFrame");
+  const loading=document.getElementById("viewerLoading");
+  document.getElementById("viewerType").textContent=type==="street"?"VISTA DE CALLE":"MAPA DETALLADO";
+  document.getElementById("viewerTitle").textContent=u.name;
+  document.getElementById("viewerCoords").textContent=coords(u);
+  loading.style.display="grid";
 
-    const marker = markers.get(unit.id);
-    marker.setLatLng([unit.lat, unit.lng]).setIcon(markerIcon(unit)).setPopupContent(popupHtml(unit));
-
-    const trail = trails.get(unit.id);
-    const points = trail.getLatLngs();
-    points.push([unit.lat, unit.lng]);
-    if (points.length > 26) points.shift();
-    trail.setLatLngs(points);
-  });
-
-  if (selectedId) {
-    const selected = units.find(unit => unit.id === selectedId);
-    updateDetail(selected);
+  if(type==="street"){
+    frame.src=`https://maps.google.com/maps?q=&layer=c&cbll=${u.lat},${u.lng}&cbp=11,0,0,0,0&output=svembed`;
+    document.getElementById("externalLink").href=`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${u.lat},${u.lng}`;
+  }else{
+    frame.src=`https://www.openstreetmap.org/export/embed.html?bbox=${u.lng-0.006}%2C${u.lat-0.004}%2C${u.lng+0.006}%2C${u.lat+0.004}&layer=mapnik&marker=${u.lat}%2C${u.lng}`;
+    document.getElementById("externalLink").href=`https://www.openstreetmap.org/?mlat=${u.lat}&mlon=${u.lng}#map=17/${u.lat}/${u.lng}`;
   }
-  renderList();
+  frame.onload=()=>loading.style.display="none";
+  document.getElementById("viewer").showModal();
 }
-function openLocation() {
-  const unit = units.find(item => item.id === selectedId);
-  if (!unit) return;
-  document.getElementById("dialogTitle").textContent = unit.name;
-  document.getElementById("dialogCoords").textContent = coords(unit);
-  document.getElementById("locationFrame").src =
-    `https://maps.google.com/maps?q=${unit.lat},${unit.lng}&z=17&output=embed`;
-  document.getElementById("streetViewLink").href =
-    `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${unit.lat},${unit.lng}`;
-  document.getElementById("locationDialog").showModal();
-}
-
-createMarkers();
-renderList();
-updateMetrics();
-map.fitBounds(L.latLngBounds(units.map(unit => [unit.lat, unit.lng])), { padding:[45,45] });
-
-document.getElementById("searchInput").addEventListener("input", event => {
-  searchTerm = event.target.value.trim().toLowerCase();
-  renderList();
-});
-document.querySelectorAll(".filter").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".filter").forEach(item => item.classList.remove("active"));
-    button.classList.add("active");
-    activeFilter = button.dataset.filter;
-    renderList();
+function simulate(){
+  units.forEach(u=>{
+    if(u.status==="stopped")return;
+    const a=u.heading*Math.PI/180;
+    const step=u.status==="alert"?.000085:.00006;
+    u.lat+=Math.cos(a)*step+(Math.random()-.5)*.000015;
+    u.lng+=Math.sin(a)*step+(Math.random()-.5)*.000015;
+    u.heading=(u.heading+(Math.random()-.5)*8+360)%360;
+    u.speed=Math.max(7,Math.min(72,u.speed+(Math.random()-.5)*4));
+    markers.get(u.id).setLatLng([u.lat,u.lng]).setIcon(icon(u)).setPopupContent(popup(u));
+    const trail=trails.get(u.id),pts=trail.getLatLngs();
+    pts.push([u.lat,u.lng]);if(pts.length>26)pts.shift();trail.setLatLngs(pts);
   });
-});
-document.getElementById("fitAllBtn").addEventListener("click", () => {
-  map.fitBounds(L.latLngBounds(units.map(unit => [unit.lat, unit.lng])), { padding:[45,45] });
-});
-document.getElementById("closeDetail").addEventListener("click", () => {
-  selectedId = null;
-  document.getElementById("detailCard").classList.add("hidden");
-  renderList();
-});
-document.getElementById("locationPreviewBtn").addEventListener("click", openLocation);
-document.getElementById("closeDialog").addEventListener("click", () => {
-  document.getElementById("locationDialog").close();
-  document.getElementById("locationFrame").src = "";
-});
-window.addEventListener("resize", () => map.invalidateSize());
+  if(selectedId)detail(units.find(u=>u.id===selectedId));
+  render();
+}
 
-setInterval(simulate, 1600);
+initMarkers();render();metrics();
+map.fitBounds(L.latLngBounds(units.map(u=>[u.lat,u.lng])),{padding:[45,45]});
+
+document.getElementById("searchInput").oninput=e=>{searchTerm=e.target.value.trim().toLowerCase();render()};
+document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");activeFilter=b.dataset.filter;render();
+});
+document.getElementById("fitAll").onclick=()=>map.fitBounds(L.latLngBounds(units.map(u=>[u.lat,u.lng])),{padding:[45,45]});
+document.getElementById("closeDetail").onclick=()=>{selectedId=null;document.getElementById("detail").classList.add("hidden");render()};
+document.getElementById("streetBtn").onclick=()=>openViewer("street");
+document.getElementById("mapBtn").onclick=()=>openViewer("map");
+document.getElementById("closeViewer").onclick=()=>{document.getElementById("viewer").close();document.getElementById("viewerFrame").src=""};
+window.addEventListener("resize",()=>map.invalidateSize());
+setInterval(simulate,1600);

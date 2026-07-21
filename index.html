@@ -3,106 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7fa">
-  <title>SBO | Plataforma de seguimiento GPS</title>
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <meta name="theme-color" content="#0d1726">
+  <title>SBO | Seguimiento GPS</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=4.0.0">
+  <link rel="stylesheet" href="./styles.css?v=5.0.0">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
+  <div class="app">
+    <header class="header">
       <div>
         <div class="eyebrow">SBO · GPS TRACKING</div>
         <h1>Seguimiento de unidades</h1>
       </div>
-      <div class="connection"><span class="live-dot"></span>Actualización en vivo</div>
+      <div class="live"><span></span>Actualización en vivo</div>
     </header>
 
-    <section class="metrics" aria-label="Resumen de flota">
-      <article><span>Total</span><strong id="totalUnits">0</strong></article>
-      <article><span>En movimiento</span><strong id="movingUnits">0</strong></article>
-      <article><span>Detenidas</span><strong id="stoppedUnits">0</strong></article>
-      <article><span>Con alerta</span><strong id="alertUnits">0</strong></article>
+    <section class="summary">
+      <article><small>Total</small><strong id="totalUnits">0</strong></article>
+      <article><small>En movimiento</small><strong id="movingUnits">0</strong></article>
+      <article><small>Detenidas</small><strong id="stoppedUnits">0</strong></article>
+      <article><small>Con alerta</small><strong id="alertUnits">0</strong></article>
     </section>
 
-    <main class="workspace">
-      <aside class="sidebar">
-        <div class="sidebar-head">
+    <main class="content">
+      <aside class="fleet">
+        <div class="fleet-title">
           <div>
-            <div class="section-label">FLOTA</div>
+            <span>FLOTA</span>
             <h2>Unidades</h2>
           </div>
-          <span id="unitCount" class="count-pill">0</span>
+          <b id="unitCount">0</b>
         </div>
 
-        <label class="search-wrap">
-          <span class="sr-only">Buscar unidad o conductor</span>
-          <input id="searchInput" type="search" placeholder="Buscar unidad o conductor">
-        </label>
+        <input id="searchInput" type="search" placeholder="Buscar unidad o conductor">
 
-        <div class="filters" role="group" aria-label="Filtros">
-          <button class="filter active" data-filter="all">Todas</button>
-          <button class="filter" data-filter="moving">En ruta</button>
-          <button class="filter" data-filter="stopped">Detenidas</button>
-          <button class="filter" data-filter="alert">Alertas</button>
+        <div class="filters">
+          <button class="active" data-filter="all">Todas</button>
+          <button data-filter="moving">En ruta</button>
+          <button data-filter="stopped">Detenidas</button>
+          <button data-filter="alert">Alertas</button>
         </div>
 
         <div id="unitList" class="unit-list"></div>
       </aside>
 
-      <section class="map-panel">
-        <div id="map" aria-label="Mapa de seguimiento GPS"></div>
+      <section class="map-area">
+        <div id="map"></div>
 
-        <div class="map-tools">
-          <button id="fitAllBtn" title="Mostrar toda la flota" aria-label="Mostrar toda la flota">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
-          </button>
-        </div>
+        <button id="fitAll" class="fit-btn" aria-label="Ver toda la flota" title="Ver toda la flota">⛶</button>
 
-        <article id="detailCard" class="detail-card hidden">
-          <button id="closeDetail" class="close-detail" aria-label="Cerrar">×</button>
-          <div class="detail-main">
-            <div id="detailBadge" class="vehicle-badge">101</div>
+        <section id="detail" class="detail hidden">
+          <button id="closeDetail" class="close">×</button>
+          <div class="unit-head">
+            <div id="detailCode" class="code">101</div>
             <div>
-              <div class="detail-kicker">UNIDAD SELECCIONADA</div>
+              <span>UNIDAD SELECCIONADA</span>
               <h3 id="detailName">Unidad</h3>
               <p id="detailDriver">Conductor</p>
             </div>
           </div>
-          <div class="detail-grid">
-            <div><span>Estado</span><strong id="detailStatus">—</strong></div>
-            <div><span>Velocidad</span><strong id="detailSpeed">—</strong></div>
-            <div><span>Coordenadas</span><strong id="detailCoords">—</strong></div>
-            <div><span>Última actualización</span><strong id="detailTime">—</strong></div>
+          <div class="detail-data">
+            <div><small>Estado</small><strong id="detailStatus">—</strong></div>
+            <div><small>Velocidad</small><strong id="detailSpeed">—</strong></div>
+            <div><small>Coordenadas</small><strong id="detailCoords">—</strong></div>
+            <div><small>Última señal</small><strong id="detailTime">—</strong></div>
           </div>
-          <div class="detail-actions">
-            <button id="locationPreviewBtn" class="primary-action">Ver ubicación</button>
-            <a id="mapsLink" class="secondary-action" target="_blank" rel="noopener">Abrir en Google Maps</a>
+          <div class="actions">
+            <button id="streetBtn">Vista de calle</button>
+            <button id="mapBtn" class="secondary">Mapa detallado</button>
           </div>
-        </article>
+        </section>
       </section>
     </main>
   </div>
 
-  <dialog id="locationDialog">
-    <div class="dialog-head">
+  <dialog id="viewer">
+    <header>
       <div>
-        <div class="detail-kicker">VISTA DE UBICACIÓN</div>
-        <h3 id="dialogTitle">Unidad</h3>
-        <span id="dialogCoords"></span>
+        <span id="viewerType">VISTA DE CALLE</span>
+        <h3 id="viewerTitle">Unidad</h3>
+        <p id="viewerCoords">—</p>
       </div>
-      <button id="closeDialog" aria-label="Cerrar">×</button>
+      <button id="closeViewer">×</button>
+    </header>
+    <div class="viewer-body">
+      <iframe id="viewerFrame" title="Vista de ubicación" loading="lazy"></iframe>
+      <div id="viewerLoading" class="viewer-loading">Cargando vista de ubicación…</div>
     </div>
-    <iframe id="locationFrame" title="Mapa detallado de la ubicación" loading="lazy"></iframe>
-    <div class="dialog-footer">
-      <span>La vista de calle depende de la cobertura disponible.</span>
-      <a id="streetViewLink" target="_blank" rel="noopener">Abrir Street View</a>
-    </div>
+    <footer>
+      <span>Vista mostrada dentro de SBO.</span>
+      <a id="externalLink" target="_blank" rel="noopener">Abrir externamente</a>
+    </footer>
   </dialog>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./app.js?v=4.0.0"></script>
+  <script src="./app.js?v=5.0.0"></script>
 </body>
 </html>

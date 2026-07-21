@@ -1,30 +1,25 @@
-# SBO Live Tracking v4
+# SBO Live Tracking v5
 
-Demo estático de una plataforma de seguimiento GPS para incrustar en SBO.
+Plataforma simulada de seguimiento GPS diseñada para incrustarse dentro de SBO.
 
-## Instalación
+## Cambios principales
 
-Sube a la raíz del repositorio:
+- Tema oscuro corporativo, sin apariencia de CAD.
+- Seis unidades GPS simuladas.
+- Coordenadas, velocidad, estado y conductor.
+- Vista de calle dentro de la aplicación.
+- Mapa detallado dentro de la aplicación.
+- Compatible con GitHub Pages e iframe.
 
-- `index.html`
-- `styles.css`
-- `app.js`
+## Publicación
 
-GitHub Pages debe usar `main` y `/ (root)`.
+Reemplaza en la raíz del repositorio:
 
-## URL
+- index.html
+- styles.css
+- app.js
+- README.md
 
-`https://carlosduro.github.io/sbo-live-tracking/?v=4`
+Usa esta URL en SBO:
 
-El parámetro `v=4` ayuda a evitar que SBO muestre archivos almacenados en caché.
-
-## Integración SBO
-
-```html
-<iframe
-  src="https://carlosduro.github.io/sbo-live-tracking/?v=4"
-  width="100%"
-  height="100%"
-  style="border:0">
-</iframe>
-```
+https://carlosduro.github.io/sbo-live-tracking/?v=5
