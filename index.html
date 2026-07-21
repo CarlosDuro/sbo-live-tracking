@@ -1,9 +1,101 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SBO Live Tracking</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css"></head><body>
-<div class="app-shell">
-<header class="topbar"><div><span class="eyebrow">SBO · CENTRO DE OPERACIONES</span><h1>Seguimiento GPS en vivo</h1></div><div class="status"><span class="pulse"></span>TRANSMISIÓN ACTIVA</div></header>
-<main class="workspace">
-<aside class="sidebar"><div class="summary"><div><b id="activeCount">0</b><span>Unidades</span></div><div><b id="alertCount">0</b><span>Alertas</span></div><div><b id="lastSignal">--:--:--</b><span>Última señal</span></div></div><h2>Flota monitoreada</h2><div id="unitList" class="unit-list"></div></aside>
-<section class="map-area"><div id="map"></div><div class="map-legend"><span><i class="dot patrol"></i>Seguridad</span><span><i class="dot ambulance"></i>Médica</span><span><i class="dot fire"></i>Bomberos</span></div><div id="detailCard" class="detail-card empty"><div><span class="detail-kicker">UNIDAD SELECCIONADA</span><h3>Selecciona una unidad</h3><p>Haz clic en un marcador o tarjeta para consultar ubicación y Street View.</p></div></div></section>
-</main></div>
-<div id="streetModal" class="modal"><div class="modal-backdrop" data-close></div><div class="modal-panel"><button class="close" data-close>×</button><div class="modal-head"><div><span class="eyebrow">VISTA DE UBICACIÓN</span><h2 id="modalTitle">Unidad</h2><p id="modalCoords"></p></div><a id="mapsLink" target="_blank" rel="noopener">Abrir en Google Maps</a></div><iframe id="streetFrame" title="Street View" loading="lazy"></iframe><div id="streetFallback" class="fallback">La vista de calle depende de la cobertura de Google Street View.</div></div></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SBO Live Tracking</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">SBO · LIVE TRACKING</span>
+        <h1>Monitoreo GPS de unidades</h1>
+      </div>
+      <div class="connection"><span class="live-dot"></span> Actualización en vivo</div>
+    </header>
+
+    <section class="metrics" aria-label="Indicadores">
+      <article><span>Total</span><strong id="totalUnits">0</strong></article>
+      <article><span>En movimiento</span><strong id="movingUnits">0</strong></article>
+      <article><span>Detenidas</span><strong id="stoppedUnits">0</strong></article>
+      <article><span>Con alerta</span><strong id="alertUnits">0</strong></article>
+    </section>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div>
+            <span class="section-label">FLOTA</span>
+            <h2>Unidades</h2>
+          </div>
+          <span class="count-pill" id="unitCount">0</span>
+        </div>
+
+        <div class="search-wrap">
+          <input id="searchInput" type="search" placeholder="Buscar unidad o conductor" />
+        </div>
+
+        <div class="filters" role="group" aria-label="Filtros de estado">
+          <button class="filter active" data-filter="all">Todas</button>
+          <button class="filter" data-filter="moving">En ruta</button>
+          <button class="filter" data-filter="stopped">Detenidas</button>
+          <button class="filter" data-filter="alert">Alertas</button>
+        </div>
+
+        <div id="unitList" class="unit-list"></div>
+      </aside>
+
+      <section class="map-panel">
+        <div id="map"></div>
+        <div class="map-tools">
+          <button id="fitAllBtn" title="Ver todas las unidades">⌖</button>
+        </div>
+
+        <section id="detailCard" class="detail-card hidden" aria-live="polite">
+          <button id="closeDetail" class="close-detail" aria-label="Cerrar">×</button>
+          <div class="detail-main">
+            <div class="vehicle-badge" id="detailBadge">U</div>
+            <div>
+              <span class="detail-kicker">UNIDAD SELECCIONADA</span>
+              <h3 id="detailName">Unidad</h3>
+              <p id="detailDriver">Conductor</p>
+            </div>
+          </div>
+          <div class="detail-grid">
+            <div><span>Estado</span><strong id="detailStatus">—</strong></div>
+            <div><span>Velocidad</span><strong id="detailSpeed">—</strong></div>
+            <div><span>Coordenadas</span><strong id="detailCoords">—</strong></div>
+            <div><span>Última actualización</span><strong id="detailTime">—</strong></div>
+          </div>
+          <div class="detail-actions">
+            <button id="locationPreviewBtn" class="primary-action">Ver ubicación</button>
+            <a id="mapsLink" class="secondary-action" href="#" target="_blank" rel="noopener">Abrir en Google Maps</a>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="locationDialog">
+    <div class="dialog-head">
+      <div>
+        <span class="section-label">VISTA DE UBICACIÓN</span>
+        <h3 id="dialogTitle">Unidad</h3>
+      </div>
+      <button id="closeDialog" aria-label="Cerrar">×</button>
+    </div>
+    <iframe id="locationFrame" title="Vista de ubicación" loading="lazy"></iframe>
+    <div class="dialog-footer">
+      <span id="dialogCoords"></span>
+      <a id="streetViewLink" href="#" target="_blank" rel="noopener">Abrir Street View</a>
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
