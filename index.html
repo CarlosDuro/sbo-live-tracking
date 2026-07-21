@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+  <title>SBO | GPS en vivo simulado</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">SBO</div>
+        <div>
+          <h1>GPS en vivo</h1>
+          <p>Monitoreo simulado de unidades</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="pause-btn" type="button">Pausar</button>
+        <button id="reset-btn" type="button" class="secondary">Reiniciar</button>
+        <div class="live-badge"><span></span> EN VIVO</div>
+      </div>
+    </header>
+
+    <main>
+      <aside class="sidebar">
+        <section class="summary">
+          <div><span>Unidades activas</span><strong id="active-count">0</strong></div>
+          <div><span>Alertas</span><strong id="alert-count">0</strong></div>
+          <div><span>Última señal</span><strong id="last-update">--:--:--</strong></div>
+        </section>
+        <div class="sidebar-title">Flota monitoreada</div>
+        <div id="unit-list" class="unit-list"></div>
+      </aside>
+
+      <section class="map-panel">
+        <div id="map" aria-label="Mapa GPS en vivo"></div>
+        <div class="map-legend">
+          <span><i class="dot patrol"></i>Patrulla</span>
+          <span><i class="dot ambulance"></i>Ambulancia</span>
+          <span><i class="dot fire"></i>Bomberos</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
